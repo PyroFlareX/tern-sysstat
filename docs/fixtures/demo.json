@@ -1,0 +1,11 @@
+{
+  "host": "workstation",
+  "uptime": "up 3d 4h",
+  "cpu": 18,
+  "cpu_temp": "44°C",
+  "mem": { "total": 34359738368, "used": 12884901888, "swap_total": 8589934592, "swap_used": 1073741824 },
+  "disk": { "used": 197568495616, "total": 512110190592 },
+  "battery": null,
+  "gpu": { "name": "card1", "util": 12, "vram_used": 3221225472, "vram_total": 17179869184, "temp": "48°C" },
+  "net": { "iface": "eth0", "down": 1572864, "up": 262144, "percent": 1.3, "info": "" }
+}

@@ -1,0 +1,13 @@
+schema = 1
+id = "sysstat"
+name = "Sysstat"
+version = "0.1.0"
+description = "System popup: CPU, RAM, disk, battery, GPU and network rings, swap, an optional LLM-quota card and a calendar."
+host = "host.luau"
+window = "window.luau"
+styles = ["style.css"]
+
+[[blocks]]
+id = "panel"
+title = "Sysstat"
+palette = true

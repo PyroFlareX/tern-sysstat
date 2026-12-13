@@ -1,0 +1,13 @@
+.env
+.env.*
+.venv/
+*.token
+token
+sysstat.env
+tools/tern.d.luau
+tools/.cfg/
+__pycache__/
+.pytest_cache/
+target/
+# The example must ship even though `.env.*` covers it (last match wins).
+!.env.example

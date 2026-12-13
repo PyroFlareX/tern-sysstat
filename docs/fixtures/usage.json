@@ -1,0 +1,38 @@
+{
+  "reports": [
+    {
+      "provider": "anthropic",
+      "limits": [
+        {
+          "label": "5 hours",
+          "status": "ok",
+          "window": { "id": "5h", "resetsAt": 4102444800000 },
+          "amount": { "usedFraction": 0.34 }
+        },
+        {
+          "label": "7 days",
+          "status": "ok",
+          "window": { "id": "7d", "resetsAt": 4102444800000 },
+          "amount": { "usedFraction": 0.62 }
+        }
+      ]
+    },
+    {
+      "provider": "openai-codex",
+      "limits": [
+        {
+          "label": "5 hours",
+          "status": "ok",
+          "window": { "id": "5h", "resetsAt": 4102444800000 },
+          "amount": { "usedFraction": 0.08 }
+        },
+        {
+          "label": "7 days",
+          "status": "warning",
+          "window": { "id": "7d", "resetsAt": 4102444800000 },
+          "amount": { "usedFraction": 0.93 }
+        }
+      ]
+    }
+  ]
+}

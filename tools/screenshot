@@ -1,0 +1,78 @@
+#!/usr/bin/env bash
+# Render README screenshots with a real Tern window on a private Xvfb display, a private config
+# directory and a private session daemon, so your running Tern, its plugins and its sessions are
+# untouched. Uses docs/fixtures/usage.json (reset times rewritten relative to now), never a real
+# endpoint or .env.
+#
+# Needs: Xvfb, tern, python3, ImageMagick (convert). Crops to the panel so no shell prompt shows.
+#
+#   tools/screenshot [output-dir]        default: docs/images
+#   SCREENSHOT_HOSTNAME=workstation      header label (default: workstation)
+set -euo pipefail
+
+root=$(cd -- "$(dirname -- "$0")/.." && pwd)
+out=${1:-$root/docs/images}
+display=:${SCREENSHOT_DISPLAY:-88}
+host=${SCREENSHOT_HOSTNAME:-workstation}
+mkdir -p "$out"
+out=$(cd -- "$out" && pwd)
+tmp=$(mktemp -d)
+pids=()
+
+cleanup() {
+  for p in "${pids[@]}"; do kill "$p" 2>/dev/null || true; done
+  rm -rf "$tmp"
+}
+trap cleanup EXIT
+
+# A pane of the caller's Tern would point every tern command at the real daemon.
+unset TERN_PANE TERN_PANE_SOCKET TERN_WINDOW_KEY TERN_WINDOW_SOCKET TERN_IDENTITY
+export TERN_CONFIG_DIR=$tmp/cfg TERN_DAEMON_SOCKET=$tmp/d.sock STENCIL_FIXTURE_ROOT=$tmp
+export SYSSTAT_ENV=$tmp/env DISPLAY=$display STENCIL_GPU=cpu
+
+mkdir -p "$TERN_CONFIG_DIR/plugins/sysstat"
+cp -r "$root"/plugin.toml "$root"/host.luau "$root"/window.luau "$root"/style.css "$root"/lib \
+  "$TERN_CONFIG_DIR/plugins/sysstat/"
+
+# Reset times in the fixture are absolute; make them "soon" so the card shows realistic countdowns.
+python3 - "$root/docs/fixtures/usage.json" "$tmp/usage.json" <<'PY'
+import json, sys, time
+src, dst = sys.argv[1:]
+data = json.load(open(src))
+now = int(time.time() * 1000)
+for report in data["reports"]:
+    for limit in report["limits"]:
+        win = limit["window"]
+        win["resetsAt"] = now + (2 * 3600 + 10 * 60) * 1000 if win["id"] == "5h" else now + (3 * 86400 + 4 * 3600) * 1000
+json.dump(data, open(dst, "w"))
+PY
+
+cat > "$SYSSTAT_ENV" <<EOF
+SYSSTAT_HOSTNAME=$host
+SYSSTAT_DEMO=$root/docs/fixtures/demo.json
+LLM_USAGE_FIXTURE=$tmp/usage.json
+LLM_USAGE_PROVIDERS=anthropic=Claude,openai-codex=Codex
+SYSSTAT_NET_INFO=false
+EOF
+
+cd "$tmp"
+Xvfb "$display" -screen 0 1400x1000x24 -nolisten tcp >/dev/null 2>&1 &
+pids+=($!)
+tern daemon --socket "$TERN_DAEMON_SOCKET" >"$tmp/daemon.log" 2>&1 &
+pids+=($!)
+sleep 2
+tern --control "$tmp/w.sock" >"$tmp/window.log" 2>&1 &
+pids+=($!)
+sleep 8
+
+ctl() { tern ctl --control "$tmp/w.sock" "$@" >/dev/null; }
+ctl size 1100 1000
+ctl key Meta+Shift+p
+ctl wait 400
+ctl type '"New Sysstat block"'
+ctl wait 500
+ctl key Enter
+ctl wait 6000   # two sampler ticks so the rates and CPU have a previous sample
+tern ctl --control "$tmp/w.sock" shot panel >/dev/null
+convert "$tmp/target/shots/tern/live/panel.png" -crop 541x954+553+40 +repage "$out/panel.png"
+echo "wrote $out/panel.png"

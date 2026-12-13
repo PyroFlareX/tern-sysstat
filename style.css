@@ -1,0 +1,182 @@
+/* Sysstat panel. Colors come from Tern's theme tokens (--l1.. surfaces, --t1.. ink, --ok/--warn/--bad),
+   so it follows light and dark themes. Ring colors are set by the SVG, from SYSSTAT_COLOR_*. */
+
+.sysstat {
+	display: flex;
+	flex-direction: column;
+	gap: 14px;
+	padding: 14px;
+	min-width: 300px;
+}
+
+.sysstat .line {
+	display: flex;
+	flex-direction: row;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+}
+
+.sysstat .heading {
+	font-size: 16px;
+	font-weight: 600;
+	color: var(--t1);
+}
+
+.sysstat .muted {
+	color: var(--t3);
+}
+
+.sysstat .card {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	padding: 12px;
+	border-radius: 10px;
+	background: var(--l1);
+}
+
+/* Ring gauges */
+.sysstat .gauge-row {
+	display: flex;
+	flex-direction: row;
+	justify-content: space-around;
+	gap: 6px;
+}
+
+.sysstat .gauge {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 4px;
+	min-width: 64px;
+	flex: 1 1 0;
+}
+
+.sysstat .ring {
+	position: relative;
+	width: 64px;
+	height: 64px;
+}
+
+.sysstat .ring-icon {
+	position: absolute;
+	inset: 0;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	font-size: 11px;
+	font-weight: 600;
+	letter-spacing: 0.04em;
+	color: var(--t3);
+}
+
+.sysstat .gauge-value {
+	font-size: 14px;
+	font-weight: 600;
+	color: var(--t1);
+	font-variant-numeric: tabular-nums;
+}
+
+.sysstat .gauge-detail {
+	font-size: 11px;
+	color: var(--t3);
+	text-align: center;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	max-width: 100%;
+}
+
+.sysstat .gauge-detail.center {
+	align-self: center;
+}
+
+/* Linear bars: swap and quota */
+.sysstat .row-name {
+	font-weight: 600;
+	color: var(--t1);
+}
+
+.sysstat .bar {
+	height: 6px;
+	border-radius: 3px;
+	background: var(--l2);
+	overflow: hidden;
+}
+
+.sysstat .bar .fill {
+	height: 100%;
+	border-radius: 3px;
+	background: var(--accent);
+}
+
+.sysstat .bar.warn .fill {
+	background: var(--warn);
+}
+
+.sysstat .bar.crit .fill {
+	background: var(--bad);
+}
+
+/* Quota */
+.sysstat .llm-title {
+	font-weight: 600;
+	color: var(--t1);
+}
+
+.sysstat .llm-section-title {
+	font-size: 11px;
+	letter-spacing: 0.04em;
+	color: var(--t3);
+}
+
+.sysstat .llm-limit {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+}
+
+.sysstat .llm-val.warn {
+	color: var(--warn);
+}
+
+.sysstat .llm-val.crit {
+	color: var(--bad);
+}
+
+.sysstat .llm-unavailable {
+	color: var(--t3);
+}
+
+/* Calendar */
+.sysstat .cal-grid {
+	display: grid;
+	grid-template-columns: repeat(7, 1fr);
+	gap: 2px;
+	text-align: center;
+}
+
+.sysstat .cal-name {
+	font-size: 11px;
+	color: var(--t3);
+	padding: 2px 0;
+}
+
+.sysstat .cal-day {
+	padding: 4px 0;
+	border-radius: 6px;
+	color: var(--t1);
+	font-variant-numeric: tabular-nums;
+}
+
+.sysstat .cal-day.other {
+	color: var(--t4);
+}
+
+.sysstat .cal-day.today {
+	background: var(--l3);
+	color: var(--accent);
+	font-weight: 700;
+	box-shadow: inset 0 0 0 1.5px var(--accent);
+}
